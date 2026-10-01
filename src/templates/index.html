@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishNet - Phishing URL Detector</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 850px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1769aa;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* LOGIN */
+
+        .login-box {
+            width: 90%;
+            max-width: 420px;
+            margin: 0 auto 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .login-box p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .login-box input:focus {
+            border-color: #1769aa;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            cursor: pointer;
+        }
+
+        .login-button:hover {
+            background: #0d4f82;
+        }
+
+        .demo-note {
+            font-size: 12px !important;
+            color: #888 !important;
+            margin-top: 12px !important;
+            margin-bottom: 0 !important;
+        }
+
+        .error {
+            color: red !important;
+            margin-top: 12px;
+        }
+
+        /* DASHBOARD */
+
+        .welcome {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .welcome strong {
+            color: #1769aa;
+        }
+
+        /* URL ANALYZER */
+
+        .url-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        input[type="url"]:focus {
+            border-color: #1769aa;
+        }
+
+        .analyze-button {
+            padding: 13px 28px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            cursor: pointer;
+        }
+
+        .analyze-button:hover {
+            background: #0d4f82;
+        }
+
+        /* RESULT */
+
+        .result {
+            margin-top: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: left;
+        }
+
+        .result h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .url {
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .score {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .safe {
+            color: green;
+        }
+
+        .suspicious {
+            color: orange;
+        }
+
+        .phishing {
+            color: red;
+        }
+
+        .detected-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        ul {
+            margin-top: 10px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .recommendation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- PHISHNET HEADER -->
+
+    <div class="logo">
+        🛡️ PhishNet
+    </div>
+
+    <div class="subtitle">
+        Phishing URL Detection System
+    </div>
+
+
+    <!-- =========================================
+         LOGIN SCREEN
+    ========================================== -->
+
+    {% if not logged_in %}
+
+    <div class="login-box">
+
+        <h2>🔐 PhishNet Login</h2>
+
+        <p>
+            Enter your email and password to continue
+        </p>
+
+        <form method="POST" action="/login">
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="off"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="off"
+                required
+            >
+
+            <button
+                type="submit"
+                class="login-button"
+            >
+                Login
+            </button>
+
+        </form>
+
+
+        {% if login_error %}
+
+        <p class="error">
+            {{ login_error }}
+        </p>
+
+        {% endif %}
+
+
+        <p class="demo-note">
+            PhishNet MVP access interface
+        </p>
+
+    </div>
+
+
+    <!-- =========================================
+         DASHBOARD
+    ========================================== -->
+
+    {% else %}
+
+    <div class="welcome">
+
+        👋 Welcome to <strong>PhishNet</strong>
+
+        {% if user_email %}
+            <br>
+            <small>{{ user_email }}</small>
+        {% endif %}
+
+    </div>
+
+
+    <!-- URL ANALYZER -->
+
+    <form
+        method="POST"
+        action="/"
+        class="url-form"
+    >
+
+        <input
+            type="url"
+            name="url"
+            placeholder="Enter website URL"
+            value="{{ url }}"
+            required
+        >
+
+        <button
+            type="submit"
+            class="analyze-button"
+        >
+            🔍 Analyze URL
+        </button>
+
+    </form>
+
+
+    <!-- =========================================
+         ANALYSIS RESULT
+    ========================================== -->
+
+    {% if result %}
+
+    <div class="result">
+
+        <h2>
+            📊 Analysis Result
+        </h2>
+
+
+        <!-- URL -->
+
+        <p class="url">
+
+            <strong>
+                URL:
+            </strong>
+
+            {{ url }}
+
+        </p>
+
+
+        <!-- STATUS -->
+
+        <p
+            class="status
+            {% if result.status == 'SAFE' %}
+                safe
+            {% elif result.status == 'SUSPICIOUS' %}
+                suspicious
+            {% else %}
+                phishing
+            {% endif %}
+            "
+        >
+
+            <strong>
+                Status:
+            </strong>
+
+            {{ result.status }}
+
+        </p>
+
+
+        <!-- RISK SCORE -->
+
+        <p class="score">
+
+            <strong>
+                Risk Score:
+            </strong>
+
+            {{ result.score }}%
+
+        </p>
+
+
+        <!-- DETECTED -->
+
+        <div class="detected-title">
+
+            Detected:
+
+        </div>
+
+
+        {% if result.detected %}
+
+        <ul>
+
+            {% for item in result.detected %}
+
+            <li>
+                {{ item }}
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+
+        <!-- RECOMMENDATION -->
+
+        <div class="recommendation">
+
+            <strong>
+                Recommendation:
+            </strong>
+
+            {{ result.recommendation }}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>
