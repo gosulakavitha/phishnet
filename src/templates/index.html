@@ -1,17 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>PhishNet - Phishing URL Detector</title>
+    <title>PhishNet - Phishing Detector</title>
 
     <style>
-
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -40,165 +36,106 @@
             margin-bottom: 30px;
         }
 
-        /* LOGIN */
+        .login-box, .welcome, .url-form, .result {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
 
         .login-box {
             width: 90%;
             max-width: 420px;
-            margin: 0 auto 30px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            text-align: center;
-        }
-
-        .login-box h2 {
-            margin-top: 0;
-            margin-bottom: 8px;
-        }
-
-        .login-box p {
-            color: #666;
-            margin-bottom: 20px;
+            margin: auto;
         }
 
         .login-box input {
             width: 100%;
             padding: 14px;
             margin-bottom: 12px;
-            font-size: 15px;
             border: 1px solid #ccc;
             border-radius: 8px;
-            outline: none;
         }
 
-        .login-box input:focus {
-            border-color: #1769aa;
-        }
-
-        .login-button {
-            width: 100%;
-            padding: 13px;
-            font-size: 16px;
+        .login-button, .analyze-button {
+            padding: 13px 25px;
             border: none;
             border-radius: 8px;
             background: #1769aa;
             color: white;
+            font-size: 16px;
             cursor: pointer;
         }
 
-        .login-button:hover {
+        .login-button { width: 100%; }
+
+        .login-button:hover, .analyze-button:hover {
             background: #0d4f82;
         }
 
-        .demo-note {
-            font-size: 12px !important;
-            color: #888 !important;
-            margin-top: 12px !important;
-            margin-bottom: 0 !important;
+        .welcome { margin-bottom: 25px; }
+        .welcome strong { color: #1769aa; }
+
+        .url-form { text-align: left; }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 12px 0 8px;
         }
 
-        .error {
-            color: red !important;
-            margin-top: 12px;
-        }
-
-        /* DASHBOARD */
-
-        .welcome {
-            background: white;
-            padding: 18px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        .welcome strong {
-            color: #1769aa;
-        }
-
-        /* URL ANALYZER */
-
-        .url-form {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        input[type="url"] {
+        select, textarea {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
             font-size: 16px;
             border: 1px solid #ccc;
             border-radius: 8px;
-            outline: none;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            font-family: Arial, sans-serif;
         }
 
-        input[type="url"]:focus {
-            border-color: #1769aa;
+        textarea {
+            min-height: 140px;
+            resize: vertical;
         }
 
         .analyze-button {
-            padding: 13px 28px;
-            font-size: 16px;
-            border: none;
-            border-radius: 8px;
-            background: #1769aa;
-            color: white;
-            cursor: pointer;
+            display: block;
+            margin: 10px auto 0;
         }
-
-        .analyze-button:hover {
-            background: #0d4f82;
-        }
-
-        /* RESULT */
 
         .result {
             margin-top: 30px;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
             text-align: left;
         }
 
-        .result h2 {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .url {
-            word-break: break-all;
-            margin-bottom: 15px;
-        }
+        .result h2 { text-align: center; }
 
         .status {
             font-size: 22px;
             font-weight: bold;
-            margin: 15px 0;
+            text-align: center;
         }
 
         .score {
             font-size: 20px;
             font-weight: bold;
-            margin-bottom: 20px;
+            text-align: center;
         }
 
-        .safe {
-            color: green;
+        .safe { color: green; }
+        .suspicious { color: orange; }
+        .phishing { color: red; }
+
+        .summary, .recommendation {
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+            margin-top: 20px;
         }
 
-        .suspicious {
-            color: orange;
-        }
-
-        .phishing {
-            color: red;
-        }
+        .summary { background: #eef6ff; }
+        .recommendation { background: #f5f5f5; }
 
         .detected-title {
             font-size: 18px;
@@ -206,244 +143,171 @@
             margin-top: 20px;
         }
 
-        ul {
-            margin-top: 10px;
-            padding-left: 25px;
-        }
-
         li {
             margin-bottom: 8px;
+            line-height: 1.5;
+            word-break: break-word;
         }
 
-        .recommendation {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f5f5f5;
-            border-radius: 8px;
+        .note {
+            font-size: 12px;
+            color: #777;
+            margin-top: 18px;
             line-height: 1.5;
         }
 
+        .error { color: red; }
+        .demo-note { font-size: 12px; color: #888; }
     </style>
-
 </head>
 
-
 <body>
-
 <div class="container">
 
-    <!-- PHISHNET HEADER -->
-
-    <div class="logo">
-        🛡️ PhishNet
-    </div>
+    <div class="logo">🛡️ PhishNet</div>
 
     <div class="subtitle">
-        Phishing URL Detection System
+        Phishing Detection System
     </div>
-
-
-    <!-- =========================================
-         LOGIN SCREEN
-    ========================================== -->
 
     {% if not logged_in %}
 
     <div class="login-box">
-
         <h2>🔐 PhishNet Login</h2>
-
-        <p>
-            Enter your email and password to continue
-        </p>
+        <p>Enter your email and password to continue</p>
 
         <form method="POST" action="/login">
+            <input type="email" name="email"
+                   placeholder="Enter your email" required>
 
-            <input
-                type="email"
-                name="email"
-                placeholder="Enter your email"
-                autocomplete="off"
-                required
-            >
+            <input type="password" name="password"
+                   placeholder="Enter your password" required>
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="off"
-                required
-            >
-
-            <button
-                type="submit"
-                class="login-button"
-            >
+            <button type="submit" class="login-button">
                 Login
             </button>
-
         </form>
 
-
         {% if login_error %}
-
-        <p class="error">
-            {{ login_error }}
-        </p>
-
+        <p class="error">{{ login_error }}</p>
         {% endif %}
 
-
-        <p class="demo-note">
-            PhishNet MVP access interface
-        </p>
-
+        <p class="demo-note">PhishNet MVP access interface</p>
     </div>
-
-
-    <!-- =========================================
-         DASHBOARD
-    ========================================== -->
 
     {% else %}
 
     <div class="welcome">
-
         👋 Welcome to <strong>PhishNet</strong>
-
         {% if user_email %}
-            <br>
-            <small>{{ user_email }}</small>
+        <br><small>{{ user_email }}</small>
         {% endif %}
-
     </div>
 
+    <form method="POST" action="/" class="url-form">
 
-    <!-- URL ANALYZER -->
+        <h2>🔍 Analyze Your Content</h2>
 
-    <form
-        method="POST"
-        action="/"
-        class="url-form"
-    >
+        <label for="input_type">Select Input Type:</label>
 
-        <input
-            type="url"
-            name="url"
-            placeholder="Enter website URL"
-            value="{{ url }}"
-            required
-        >
+        <select name="input_type" id="input_type">
+            <option value="AUTO"
+                {% if input_type == 'AUTO' %}selected{% endif %}>
+                Automatic Detection
+            </option>
 
-        <button
-            type="submit"
-            class="analyze-button"
-        >
-            🔍 Analyze URL
+            <option value="URL"
+                {% if input_type == 'URL' %}selected{% endif %}>
+                Website URL
+            </option>
+
+            <option value="EMAIL"
+                {% if input_type == 'EMAIL' %}selected{% endif %}>
+                Email
+            </option>
+
+            <option value="SMS"
+                {% if input_type == 'SMS' %}selected{% endif %}>
+                SMS
+            </option>
+
+            <option value="TEXT"
+                {% if input_type == 'TEXT' %}selected{% endif %}>
+                General Text
+            </option>
+        </select>
+
+        <label for="input_text">Enter URL, Email, SMS or Text:</label>
+
+        <textarea
+            name="input_text"
+            id="input_text"
+            placeholder="Paste your website URL, email, SMS or text here..."
+            required>{{ input_value or url or '' }}</textarea>
+
+        <button type="submit" class="analyze-button">
+            🔍 Analyze Now
         </button>
 
     </form>
-
-
-    <!-- =========================================
-         ANALYSIS RESULT
-    ========================================== -->
 
     {% if result %}
 
     <div class="result">
 
-        <h2>
-            📊 Analysis Result
-        </h2>
+        <h2>📊 Analysis Result</h2>
 
+        <p><strong>Input Type:</strong> {{ input_type }}</p>
 
-        <!-- URL -->
-
-        <p class="url">
-
-            <strong>
-                URL:
-            </strong>
-
-            {{ url }}
-
+        <p>
+            <strong>Entered Content:</strong><br>
+            {{ input_value or url }}
         </p>
 
-
-        <!-- STATUS -->
-
-        <p
-            class="status
+        <p class="status
             {% if result.status == 'SAFE' %}
                 safe
             {% elif result.status == 'SUSPICIOUS' %}
                 suspicious
             {% else %}
                 phishing
-            {% endif %}
-            "
-        >
-
-            <strong>
-                Status:
-            </strong>
-
-            {{ result.status }}
-
+            {% endif %}">
+            Status: {{ result.status }}
         </p>
-
-
-        <!-- RISK SCORE -->
 
         <p class="score">
-
-            <strong>
-                Risk Score:
-            </strong>
-
-            {{ result.score }}%
-
+            Risk Score: {{ result.score }}%
         </p>
 
-
-        <!-- DETECTED -->
+        <div class="summary">
+            <strong>📌 Result Explanation:</strong>
+            <p>{{ result.summary }}</p>
+        </div>
 
         <div class="detected-title">
-
-            Detected:
-
+            🔍 Why is this result detected?
         </div>
-
-
-        {% if result.detected %}
 
         <ul>
-
-            {% for item in result.detected %}
-
-            <li>
-                {{ item }}
-            </li>
-
-            {% endfor %}
-
+            {% if result.reasons %}
+                {% for item in result.reasons %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            {% else %}
+                <li>No specific warning signs were detected.</li>
+            {% endif %}
         </ul>
 
-        {% endif %}
-
-
-        <!-- RECOMMENDATION -->
-
         <div class="recommendation">
-
-            <strong>
-                Recommendation:
-            </strong>
-
-            {{ result.recommendation }}
-
+            <strong>🛡️ Recommendation:</strong>
+            <p>{{ result.recommendation }}</p>
         </div>
+
+        <p class="note">
+            Note: This system uses basic analysis rules.
+            A SAFE result does not guarantee that the content
+            or website is completely safe.
+        </p>
 
     </div>
 
@@ -452,7 +316,5 @@
     {% endif %}
 
 </div>
-
 </body>
-
 </html>
